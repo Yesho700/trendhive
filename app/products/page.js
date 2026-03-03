@@ -1,4 +1,5 @@
 'use client';
+import { Suspense } from 'react';
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, Filter, X, ChevronDown, SlidersHorizontal } from 'lucide-react';
@@ -15,6 +16,18 @@ const PRICE_RANGES = [
 ];
 
 export default function ProductsPage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen pt-20 pb-16 flex items-center justify-center">
+                <div className="text-gray-400">Loading products…</div>
+            </div>
+        }>
+            <ProductsContent />
+        </Suspense>
+    );
+}
+
+function ProductsContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
 
@@ -146,8 +159,8 @@ export default function ProductsPage() {
                                         key={cat}
                                         onClick={() => handleCategoryChange(cat)}
                                         className={`w-full text-left text-sm px-3 py-2 rounded-lg transition-all ${filters.category === cat
-                                                ? 'bg-brand-500/20 text-brand-300 font-medium'
-                                                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                                            ? 'bg-brand-500/20 text-brand-300 font-medium'
+                                            : 'text-gray-400 hover:text-white hover:bg-gray-800'
                                             }`}
                                     >
                                         {cat}
@@ -165,8 +178,8 @@ export default function ProductsPage() {
                                         key={range.label}
                                         onClick={() => handlePriceRange({ min: range.min, max: range.max })}
                                         className={`w-full text-left text-sm px-3 py-2 rounded-lg transition-all ${filters.priceRange.min === range.min && filters.priceRange.max === range.max
-                                                ? 'bg-accent-500/20 text-accent-300 font-medium'
-                                                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                                            ? 'bg-accent-500/20 text-accent-300 font-medium'
+                                            : 'text-gray-400 hover:text-white hover:bg-gray-800'
                                             }`}
                                     >
                                         {range.label}
@@ -185,8 +198,8 @@ export default function ProductsPage() {
                                     key={cat}
                                     onClick={() => handleCategoryChange(cat)}
                                     className={`flex-shrink-0 text-xs px-3 py-1.5 rounded-full border transition-all ${filters.category === cat
-                                            ? 'bg-brand-500 border-brand-500 text-white'
-                                            : 'border-gray-700 text-gray-400 hover:border-gray-500 hover:text-white'
+                                        ? 'bg-brand-500 border-brand-500 text-white'
+                                        : 'border-gray-700 text-gray-400 hover:border-gray-500 hover:text-white'
                                         }`}
                                 >
                                     {cat}

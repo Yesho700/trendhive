@@ -2,6 +2,11 @@ import Link from 'next/link';
 import { Sparkles, ShoppingBag, Zap, Star, TrendingUp, ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import ProductCardSkeleton from '@/components/ProductCardSkeleton';
+import dbConnect from '@/lib/db';
+import Product from '@/models/Product';
+
+// Always render at runtime so MongoDB can be reached
+export const dynamic = 'force-dynamic';
 
 const CATEGORIES = [
     { name: 'Gadgets', icon: '⚡', color: 'from-purple-500 to-blue-500', href: '/products?category=Gadgets' },
@@ -47,13 +52,13 @@ const TESTIMONIALS = [
 
 async function getFeaturedProducts() {
     try {
-        const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
-        const res = await fetch(`${baseUrl}/api/products?featured=true&limit=8`, {
-            next: { revalidate: 60 },
-        });
-        if (!res.ok) return [];
-        const data = await res.json();
-        return data.products || [];
+        await dbConnect();
+        const products = await Product.find({ featured: true })
+            .sort({ createdAt: -1 })
+            .limit(8)
+            .lean();
+        // Convert Mongoose docs to plain objects (serialize ObjectIds etc.)
+        return JSON.parse(JSON.stringify(products));
     } catch {
         return [];
     }
